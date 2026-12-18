@@ -69,10 +69,9 @@ export function WorkIndex() {
           </div>
         </div>
 
-        <motion.ul layout className="grid grid-cols-1 gap-x-[var(--gutter)] gap-y-14 md:grid-cols-2 md:gap-y-20">
+        <motion.ul layout className="grid grid-cols-1 gap-y-14 md:gap-y-20">
           <AnimatePresence mode="popLayout" initial={false}>
-            {list.map((p, i) => {
-              const wide = i % 3 === 0;
+            {list.map((p) => {
               return (
                 <motion.li
                   key={p.slug}
@@ -81,7 +80,7 @@ export function WorkIndex() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.45 }}
-                  className={wide ? "md:col-span-2" : ""}
+                  className=""
                 >
                   <Link
                     href={`/work/${p.slug}`}
@@ -94,8 +93,20 @@ export function WorkIndex() {
                     }}
                   >
                     <Reveal className="overflow-hidden rounded-[6px] bg-surface">
-                      <div className={`${wide ? "aspect-[16/10]" : "aspect-[4/5]"} transition-transform duration-[1200ms] ease-[var(--ease-out-quint)] group-hover:scale-[1.025]`}>
-                        {p.coverImage ? (
+                      <div className="aspect-[16/10] transition-transform duration-[1200ms] ease-[var(--ease-out-quint)] group-hover:scale-[1.025]">
+                        {p.coverVideo ? (
+                          <video
+                            src={p.coverVideo}
+                            poster={p.coverImage}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            preload="metadata"
+                            aria-label={`${p.title} — ${p.summary}`}
+                            className="size-full object-cover"
+                          />
+                        ) : p.coverImage ? (
                           <img
                             src={p.coverImage}
                             alt={`${p.title} — ${p.summary}`}
@@ -104,15 +115,10 @@ export function WorkIndex() {
                         ) : null}
                       </div>
                     </Reveal>
-                    <div className="mt-3 flex items-baseline justify-between gap-6">
-                      <div>
-                        <h3 className="text-body font-medium">{p.title}</h3>
-                        <p className="text-body text-muted">
-                          {p.category}, {p.years}
-                        </p>
-                      </div>
-                      <p className="hidden max-w-[34ch] text-right text-small text-muted opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 md:block">
-                        {p.summary}
+                    <div className="mt-3">
+                      <h3 className="text-body font-medium">{p.title}</h3>
+                      <p className="mt-0.5 text-small text-muted">
+                        {p.category}, {p.years}
                       </p>
                     </div>
                   </Link>

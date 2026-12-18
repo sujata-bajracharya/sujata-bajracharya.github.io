@@ -17,7 +17,7 @@ export const site = {
   intro: {
     headline: "I bridge aesthetics and functionality to create digital experiences that engage, inspire and convert.",
     bio: "UI/UX and front-end designer based in Lalitpur, Nepal. Currently working at",
-    company: { name: "Yirifi.ai", url: "https://sg.linkedin.com/company/yirifi" },
+    company: { name: "Yirifi.ai", url: "https://www.yirifi.ai/" },
     bioEnd: "and building practical, user-centred products.",
   },
   socials: [
@@ -51,11 +51,12 @@ export type Project = {
   palette: Palette;
   cover: ArtKind;
   coverImage?: string;
+  coverVideo?: string;
   context: string[];
   challenge: string[];
   approach: { title: string; body: string }[];
   outcomes: { value: string; label: string }[];
-  gallery: { kind: ArtKind; caption: string; wide?: boolean }[];
+  gallery: { kind: ArtKind; caption: string; wide?: boolean; video?: string; poster?: string }[];
   reflection: string;
 };
 
@@ -73,7 +74,8 @@ export const projects: Project[] = [
     headline: "Designing a focused digital experience around real user needs",
     palette: { field: "#ECE7DC", ink: "#25211B", accent: "#B9825D", soft: "#D9D1C2" },
     cover: "app",
-    coverImage: "/work/yirifi.png",
+    coverImage: "/work/yirifi-site.png",
+    coverVideo: "/work/yirifi-website-showcase.webm",
     context: ["Yirifi is a recent product design work from 2025, where the visual system and interface needed to feel clear, current and easy to use."],
     challenge: ["Create an interface that communicates the product quickly while keeping the journey approachable and consistent."],
     approach: [
@@ -85,7 +87,15 @@ export const projects: Project[] = [
       { value: "UI/UX", label: "Primary discipline" },
       { value: "Digital", label: "Product format" },
     ],
-    gallery: [{ kind: "app", caption: "Yirifi product interface", wide: true }],
+    gallery: [
+      {
+        kind: "app",
+        caption: "Yirifi platform experience",
+        wide: true,
+        video: "/work/yirifi-app-showcase.webm",
+        poster: "/work/yirifi-site.png",
+      },
+    ],
     reflection: "The work reinforced the value of making interfaces feel obvious without making them feel generic.",
   },
   {
@@ -102,6 +112,7 @@ export const projects: Project[] = [
     palette: { field: "#E7E8E5", ink: "#1E2A28", accent: "#657D78", soft: "#CDD5D2" },
     cover: "dashboard",
     coverImage: "/work/nmc.png",
+    coverVideo: "/work/nmc-website-showcase.webm",
     context: ["NMC was part of the recent portfolio work completed in 2024, with emphasis on a polished interface and practical user flow."],
     challenge: ["Balance a structured information experience with a friendly, accessible visual identity."],
     approach: [

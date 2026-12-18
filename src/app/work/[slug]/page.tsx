@@ -86,7 +86,19 @@ export default async function CaseStudy({ params }: Params) {
 
           <article>
             <Reveal className="overflow-hidden rounded-[6px]">
-              {p.coverImage ? (
+              {p.coverVideo ? (
+                <video
+                  src={p.coverVideo}
+                  poster={p.coverImage}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label={`${p.title} — key visual`}
+                  className="aspect-[16/10] w-full object-cover"
+                />
+              ) : p.coverImage ? (
                 <img src={p.coverImage} alt={`${p.title} — key visual`} className="aspect-[16/10] w-full object-cover" />
               ) : (
                 <Artwork kind={p.cover} palette={p.palette} label={`${p.title} — key visual`} className="aspect-[16/10] w-full" />
@@ -109,7 +121,21 @@ export default async function CaseStudy({ params }: Params) {
             {p.gallery[0] && (
               <figure className="mt-20 md:mt-28">
                 <Reveal className="overflow-hidden rounded-[6px]">
-                  <Artwork kind={p.gallery[0].kind} palette={p.palette} label={p.gallery[0].caption} seed={1} className="aspect-[16/9] w-full" />
+                  {p.gallery[0].video ? (
+                    <video
+                      src={p.gallery[0].video}
+                      poster={p.gallery[0].poster}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      aria-label={p.gallery[0].caption}
+                      className="aspect-[16/9] w-full object-cover"
+                    />
+                  ) : (
+                    <Artwork kind={p.gallery[0].kind} palette={p.palette} label={p.gallery[0].caption} seed={1} className="aspect-[16/9] w-full" />
+                  )}
                 </Reveal>
                 <figcaption className="mt-3 text-small text-muted">{p.gallery[0].caption}</figcaption>
               </figure>
@@ -177,7 +203,19 @@ export default async function CaseStudy({ params }: Params) {
               </div>
               <div className="overflow-hidden rounded-[6px]">
                 <div className="transition-transform duration-[1200ms] ease-[var(--ease-out-quint)] group-hover:scale-[1.04]">
-                  {next.coverImage ? (
+                  {next.coverVideo ? (
+                    <video
+                      src={next.coverVideo}
+                      poster={next.coverImage}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      aria-label={`${next.title} preview`}
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                  ) : next.coverImage ? (
                     <img src={next.coverImage} alt={`${next.title} preview`} className="aspect-[16/10] w-full object-cover" />
                   ) : (
                     <Artwork kind={next.cover} palette={next.palette} label={`${next.title} preview`} className="aspect-[16/10] w-full" />

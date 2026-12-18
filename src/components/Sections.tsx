@@ -1,29 +1,6 @@
 import type { ReactNode } from "react";
 import { about, experience, expertise, site } from "@/content/site";
 import { CopyEmail } from "./CopyEmail";
-import { HeroHeadline } from "./HeroHeadline";
-
-export function Hero() {
-  return (
-    <section aria-labelledby="hero-title" className="pb-20 pt-4 md:pb-28 lg:pt-2">
-      <HeroHeadline id="hero-title" text={site.intro.headline} />
-      <div className="mt-10 grid gap-6 border-t border-line pt-5 text-small md:grid-cols-3">
-        <p className="text-muted">
-          <span className="block text-ink">{site.role}</span>
-          UI/UX, product and front-end
-        </p>
-        <p className="text-muted">
-          <span className="block text-ink">Now</span>
-          Principal Designer at {site.intro.company.name}
-        </p>
-        <p className="text-muted">
-          <span className="block text-ink">Next</span>
-          {site.availability}
-        </p>
-      </div>
-    </section>
-  );
-}
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (

@@ -1,5 +1,5 @@
 import { Rail } from "@/components/Rail";
-import { About, Contact, Experience, Expertise, Hero } from "@/components/Sections";
+import { About, Contact, Experience, Expertise } from "@/components/Sections";
 import { WorkIndex } from "@/components/WorkIndex";
 import { site } from "@/content/site";
 
@@ -9,7 +9,6 @@ export default function Home() {
       <Rail label="Introduction" top={<Intro />} />
       <main id="main" className="relative px-[var(--gutter)] pb-24 lg:pt-20">
         <span className="frame-rule absolute inset-y-0 left-0 hidden w-px lg:block" aria-hidden />
-        <Hero />
         <WorkIndex />
         <div className="mt-32 space-y-28 md:mt-40 md:space-y-36">
           <About />
