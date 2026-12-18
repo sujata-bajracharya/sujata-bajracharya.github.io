@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Design tokens ───────────────────────── */
+@theme {
+  --color-paper: #f1f2ef;
+  --color-surface: #e5e7e3;
+  --color-line: #cfd2cc;
+  --color-muted: #6a6d67;
+  --color-ink: #1c1d1a;
+  --color-signal: #2f4bff;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-geist-serif), "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Modular scale (≈1.25) for UI, fluid sizes for display */
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.75rem;
+  --text-title: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
+  --text-title--line-height: 1.08;
+  --text-display: clamp(2.75rem, 1rem + 6.4vw, 7.5rem);
+  --text-display--line-height: 0.96;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --rail: 18rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gutter: clamp(1rem, 0.5rem + 1.6vw, 1.5rem);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-paper text-ink font-sans text-body;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto !important;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  /* Small meta label used for data pairs (e.g. Local time / 4:16 PM) */
+  .meta {
+    @apply font-mono text-micro tracking-[0.04em] text-muted uppercase;
+  }
+  /* Underlined inline link with an animated rule */
+  .ulink {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 100% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s var(--ease-out-quint);
+  }
+  .ulink:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+  /* Dashed frame rules echoing a printed page edge */
+  .frame-rule {
+    background-image: linear-gradient(to bottom, var(--color-line) 50%, transparent 50%);
+    background-size: 1px 6px;
+    background-repeat: repeat-y;
+  }
+}
