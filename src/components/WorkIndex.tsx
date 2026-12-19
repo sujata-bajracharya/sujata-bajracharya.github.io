@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { ViewTransition, useEffect, useRef, useState, type CSSProperties } from "react";
 import { projects, type Category } from "@/content/site";
 import { Reveal } from "./Reveal";
 import { SiteHeader } from "./SiteHeader";
@@ -10,7 +10,7 @@ import { SiteHeader } from "./SiteHeader";
 type Filter = "All" | Category;
 const FILTERS: Filter[] = ["All", "Brand", "Product"];
 
-function FilterTabs({ value, onChange, id }: { value: Filter; onChange: (f: Filter) => void; id: string }) {
+function FilterTabs({ value, onChange }: { value: Filter; onChange: (f: Filter) => void }) {
   return (
     <div role="group" aria-label="Filter work by discipline" className="flex items-center gap-5">
       {FILTERS.map((f) => {
@@ -22,19 +22,12 @@ function FilterTabs({ value, onChange, id }: { value: Filter; onChange: (f: Filt
             type="button"
             aria-pressed={active}
             onClick={() => onChange(f)}
-            className={`relative py-1 font-mono text-micro uppercase tracking-[0.02em] transition-colors ${
-              active ? "text-ink" : "text-muted hover:text-ink"
+            className={`py-1 font-mono text-micro uppercase tracking-[0.02em] transition-colors ${
+              active ? "font-semibold text-ink" : "font-normal text-muted hover:text-ink"
             }`}
           >
             {f}
             <sup className="ml-0.5 text-[0.6rem] tabular-nums">{count}</sup>
-            {active && (
-              <motion.span
-                layoutId={`filter-${id}`}
-                className="absolute inset-x-0 -bottom-px h-px bg-ink"
-                transition={{ type: "spring", stiffness: 500, damping: 40 }}
-              />
-            )}
           </button>
         );
       })}
@@ -53,6 +46,27 @@ export function WorkIndex() {
   const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.4 });
   const [hovering, setHovering] = useState(false);
   const [fine, setFine] = useState(false);
+  const [showNav, setShowNav] = useState(true);
+  // The list column is sized to its longest name so the gap to the images stays exact.
+  const navListRef = useRef<HTMLOListElement>(null);
+  const [navWidth, setNavWidth] = useState<number | null>(null);
+  useEffect(() => {
+    const el = navListRef.current;
+    if (!el) return;
+    const measure = () => setNavWidth(Math.ceil(el.getBoundingClientRect().width));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    if (localStorage.getItem("work-nav") === "hidden") setShowNav(false);
+  }, []);
+  const toggleNav = () =>
+    setShowNav((v) => {
+      localStorage.setItem("work-nav", v ? "hidden" : "shown");
+      return !v;
+    });
   useEffect(() => setFine(window.matchMedia("(pointer: fine)").matches), []);
   useEffect(() => {
     setActiveProject(list[0]?.slug ?? "");
@@ -82,17 +96,37 @@ export function WorkIndex() {
 
   return (
     <>
-      <SiteHeader center={<FilterTabs value={filter} onChange={setFilter} id="header" />} />
+      <SiteHeader center={<FilterTabs value={filter} onChange={setFilter} />} />
 
       <section id="work" aria-labelledby="work-title" className="scroll-mt-20">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="sticky top-14 z-20 -mt-3 mb-3 flex flex-wrap items-center justify-between gap-4 bg-paper py-3">
           <h2 id="work-title" className="meta">Selected work, 2024–2025</h2>
           <div className="lg:hidden">
-            <FilterTabs value={filter} onChange={setFilter} id="inline" />
+            <FilterTabs value={filter} onChange={setFilter} />
           </div>
+          <button
+            type="button"
+            onClick={toggleNav}
+            aria-expanded={showNav}
+            aria-controls="work-project-nav"
+            className="hidden items-center gap-2 font-mono text-micro uppercase tracking-[0.02em] text-muted transition-colors hover:text-ink xl:inline-flex"
+          >
+            {showNav ? "Hide projects list" : "Show projects list"}
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <rect x="1" y="1.5" width="12" height="11" rx="2" stroke="currentColor" strokeWidth="1.1" />
+              <path d="M9 1.5v11" stroke="currentColor" strokeWidth="1.1" />
+              {showNav && <rect x="9" y="1.5" width="4" height="11" fill="currentColor" opacity="0.35" />}
+            </svg>
+          </button>
         </div>
 
-        <motion.ul layout className="grid grid-cols-1 gap-y-16 md:gap-y-20">
+        <div
+          style={{ "--nav-w": navWidth ? `${navWidth}px` : "11rem" } as CSSProperties}
+          className={`xl:grid xl:transition-[grid-template-columns,column-gap] xl:duration-500 xl:ease-[var(--ease-out-quint)] ${
+            showNav ? "xl:grid-cols-[minmax(0,1fr)_var(--nav-w)] xl:gap-x-12" : "xl:grid-cols-[minmax(0,1fr)_0px] xl:gap-x-0"
+          }`}
+        >
+        <motion.ul layout className="grid min-w-0 grid-cols-1 gap-y-16 md:gap-y-8">
           <AnimatePresence mode="popLayout" initial={false}>
             {list.map((p, i) => {
               return (
@@ -104,7 +138,7 @@ export function WorkIndex() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.45 }}
-                  className=""
+                  className="scroll-mt-8"
                 >
                   <Link
                     href={`/work/${p.slug}`}
@@ -116,6 +150,7 @@ export function WorkIndex() {
                       y.set(e.clientY);
                     }}
                   >
+                    <ViewTransition name={`cover-${p.slug}`} share="morph" default="none">
                     <Reveal className="overflow-hidden rounded-[6px] bg-surface">
                       <div className="aspect-[16/10] transition-transform duration-[1200ms] ease-[var(--ease-out-quint)] group-hover:scale-[1.025]">
                         {p.coverVideo ? (
@@ -139,6 +174,7 @@ export function WorkIndex() {
                         ) : null}
                       </div>
                     </Reveal>
+                    </ViewTransition>
                     <div className="mt-3 flex items-baseline justify-between gap-6">
                       <div>
                         <h3 className="text-body font-medium">{p.title}</h3>
@@ -154,49 +190,52 @@ export function WorkIndex() {
             })}
           </AnimatePresence>
         </motion.ul>
-      </section>
 
-      <nav
-        aria-label="Project timeline"
-        className="fixed right-3 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end 2xl:flex"
-      >
-        <div className="relative flex flex-col items-end gap-3 before:absolute before:bottom-3 before:right-[5px] before:top-3 before:w-px before:bg-line">
-          {list.map((project, index) => {
-            const active = activeProject === project.slug;
-            return (
-              <button
-                key={project.slug}
-                type="button"
-                aria-label={`Go to ${project.title}`}
-                aria-current={active ? "location" : undefined}
-                onClick={() =>
-                  document.getElementById(`project-${project.slug}`)?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start",
-                  })
-                }
-                className="group relative flex h-4 items-center"
-              >
-                <span
-                  className={`absolute right-3 translate-x-1 whitespace-nowrap rounded-full border border-line bg-paper px-2 py-1 font-mono text-micro text-muted opacity-0 shadow-[0_6px_18px_rgba(28,29,26,0.08)] transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 ${
-                    active ? "group-hover:opacity-100" : ""
-                  }`}
-                >
-                  {String(index + 1).padStart(2, "0")} · {project.title}
-                </span>
-                <span
-                  className={`relative z-10 size-[11px] rounded-full border transition-all duration-300 ${
-                    active
-                      ? "scale-125 border-ink bg-ink"
-                      : "border-muted bg-paper group-hover:scale-110 group-hover:border-ink"
-                  }`}
-                  aria-hidden
-                />
-              </button>
-            );
-          })}
+          <nav
+            id="work-project-nav"
+            aria-label="Jump to a project"
+            inert={!showNav}
+            className={`sticky top-32 hidden w-max self-start transition-opacity duration-300 xl:block ${
+              showNav ? "opacity-100" : "pointer-events-none opacity-0"
+            }`}
+          >
+            <ol ref={navListRef} className="w-max space-y-2">
+              {list.map((project, index) => {
+                const label = project.title.length > 12 ? `${project.title.slice(0, 12).trimEnd()}…` : project.title;
+                const active = activeProject === project.slug;
+                return (
+                  <li key={project.slug}>
+                    <a
+                      href={`#project-${project.slug}`}
+                      aria-current={active ? "location" : undefined}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document.getElementById(`project-${project.slug}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        setActiveProject(project.slug);
+                      }}
+                      className={`flex items-baseline justify-end gap-3 text-right text-micro transition-colors ${
+                        active ? "text-ink" : "text-muted hover:text-ink"
+                      }`}
+                    >
+                      {/* Bold copy reserves width so the column doesn't shift as the active item changes */}
+                      <span className="inline-grid justify-items-end" title={label !== project.title ? project.title : undefined}>
+                        <span aria-hidden className={`col-start-1 row-start-1 ${active ? "font-medium" : ""}`}>
+                          {label}
+                        </span>
+                        <span aria-hidden className="invisible col-start-1 row-start-1 font-medium">
+                          {label}
+                        </span>
+                        <span className="sr-only">{project.title}</span>
+                      </span>
+                      <span className="font-mono text-micro tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
         </div>
-      </nav>
+      </section>
 
       {fine && (
         <motion.div

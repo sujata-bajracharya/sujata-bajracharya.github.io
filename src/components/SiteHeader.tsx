@@ -1,12 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "react";
 import { site } from "@/content/site";
 import { useCommandMenu } from "./CommandMenu";
+import { useProjectForm } from "./ProjectForm";
 
 export function SiteHeader({ center }: { center?: ReactNode }) {
   const { open } = useCommandMenu();
+  const { open: openProjectForm } = useProjectForm();
+  const pathname = usePathname() ?? "/";
+  const onAbout = pathname.startsWith("/about");
   const [mac, setMac] = useState(true);
   const [dark, setDark] = useState(false);
   const themeButtonRef = useRef<HTMLButtonElement>(null);
@@ -33,7 +38,7 @@ export function SiteHeader({ center }: { center?: ReactNode }) {
     };
 
     const transitionDocument = document as Document & {
-      startViewTransition?: (callback: () => void) => { ready: Promise<void>; skipTransition: () => void };
+      startViewTransition?: (callback: () => void) => { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void };
     };
 
     if (
@@ -41,13 +46,20 @@ export function SiteHeader({ center }: { center?: ReactNode }) {
       transitionDocument.startViewTransition
     ) {
       activeViewTransition.current?.skipTransition();
-      activeViewTransition.current = transitionDocument.startViewTransition(applyTheme);
+      const root = document.documentElement;
+      root.classList.add("theme-vt");
+      const transition = transitionDocument.startViewTransition(applyTheme);
+      activeViewTransition.current = transition;
+      transition.finished.finally(() => {
+        if (activeViewTransition.current === transition) root.classList.remove("theme-vt");
+      });
     } else {
       applyTheme();
     }
   };
 
   return (
+    <ViewTransition name="site-header" share="site-header" default="none">
     <header className="fixed inset-x-0 top-0 z-40 border-b border-line/70 bg-paper">
       <div className="grid h-14 grid-cols-[1fr_auto] items-center px-[var(--gutter)] lg:grid-cols-[var(--rail)_1fr_auto]">
         <Link href="/" className="group flex w-fit items-center gap-2" aria-label={`${site.name}, home`}>
@@ -63,6 +75,22 @@ export function SiteHeader({ center }: { center?: ReactNode }) {
         </Link>
         <div className="hidden min-w-0 lg:block">{center}</div>
         <div className="flex items-center gap-2">
+          <nav aria-label="Primary" className="mr-2 flex items-center gap-4 font-mono text-micro uppercase tracking-[0.02em]">
+            <Link
+              href="/"
+              aria-current={!onAbout ? "page" : undefined}
+              className={!onAbout ? "font-semibold text-ink" : "text-muted transition-colors hover:text-ink"}
+            >
+              Work
+            </Link>
+            <Link
+              href="/about"
+              aria-current={onAbout ? "page" : undefined}
+              className={onAbout ? "font-semibold text-ink" : "text-muted transition-colors hover:text-ink"}
+            >
+              About
+            </Link>
+          </nav>
           <button
             ref={themeButtonRef}
             type="button"
@@ -87,14 +115,17 @@ export function SiteHeader({ center }: { center?: ReactNode }) {
               <span className="block h-px w-3.5 bg-current transition-transform duration-300 group-hover:-translate-x-px" />
             </span>
           </button>
-          <a
-            href="#contact"
+          <button
+            type="button"
+            onClick={openProjectForm}
+            aria-haspopup="dialog"
             className="hidden h-8 items-center rounded-full bg-ink px-3.5 text-small text-paper transition-[transform,background-color,color] duration-300 hover:-translate-y-px hover:bg-surface hover:text-ink active:translate-y-0 sm:flex"
           >
             Start a project
-          </a>
+          </button>
         </div>
       </div>
     </header>
+    </ViewTransition>
   );
 }

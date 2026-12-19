@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { Artwork } from "@/components/Artwork";
+import { PageContent } from "@/components/PageContent";
 import { Rail } from "@/components/Rail";
 import { Reveal } from "@/components/Reveal";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -83,9 +84,11 @@ export default async function CaseStudy({ params }: Params) {
 
         <main id="main" className="relative min-w-0 px-[var(--gutter)] pb-24 lg:col-start-2 lg:pt-20">
           <span className="frame-rule absolute inset-y-0 left-0 hidden w-px lg:block" aria-hidden />
+          <PageContent>
 
           <article>
-            <Reveal className="overflow-hidden rounded-[6px]">
+            <ViewTransition name={`cover-${p.slug}`} share="morph" default="none">
+            <div className="overflow-hidden rounded-[6px]">
               {p.coverVideo ? (
                 <video
                   src={p.coverVideo}
@@ -103,7 +106,8 @@ export default async function CaseStudy({ params }: Params) {
               ) : (
                 <Artwork kind={p.cover} palette={p.palette} label={`${p.title} — key visual`} className="aspect-[16/10] w-full" />
               )}
-            </Reveal>
+            </div>
+            </ViewTransition>
 
             <header className="mx-auto mt-14 max-w-[44rem] md:mt-20">
               <p className="meta">
@@ -224,6 +228,7 @@ export default async function CaseStudy({ params }: Params) {
               </div>
             </Link>
           </nav>
+          </PageContent>
         </main>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

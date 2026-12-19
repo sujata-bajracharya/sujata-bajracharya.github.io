@@ -3,11 +3,14 @@
 import { MotionConfig } from "framer-motion";
 import type { ReactNode } from "react";
 import { CommandMenuProvider } from "./CommandMenu";
+import { ProjectFormProvider } from "./ProjectForm";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user" transition={{ ease: [0.22, 1, 0.36, 1] }}>
-      <CommandMenuProvider>{children}</CommandMenuProvider>
+      <ProjectFormProvider>
+        <CommandMenuProvider>{children}</CommandMenuProvider>
+      </ProjectFormProvider>
     </MotionConfig>
   );
 }

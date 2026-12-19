@@ -2,9 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { GeistSerif } from "geist/font/serif";
+import { Caveat } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { site } from "@/content/site";
 import "./globals.css";
+
+const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -39,12 +42,12 @@ const personJsonLd = {
   url: site.url,
   email: `mailto:${site.email}`,
   address: { "@type": "PostalAddress", addressLocality: site.location },
-  sameAs: site.socials.map((s) => s.href),
+  sameAs: site.socials.map((s) => s.href).filter((href) => !href.startsWith("mailto:")),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable} ${GeistSerif.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable} ${GeistSerif.variable} ${caveat.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

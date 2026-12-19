@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { about, experience, expertise, site } from "@/content/site";
+import { about, education, experience, expertise, site } from "@/content/site";
 
 function PhotoFrame({
   src,
@@ -20,36 +20,28 @@ function PhotoFrame({
   );
 }
 
-function SocialIcon({ label }: { label: string }) {
-  const common = { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true } as const;
+const isMail = (href: string) => href.startsWith("mailto:");
 
-  if (label === "LinkedIn") {
-    return (
-      <svg {...common}>
-        <rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="currentColor" opacity="0.16" />
-        <rect x="3.5" y="3.5" width="17" height="17" rx="3" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M8 10v7M8 7.5v.01M12 17v-4.2A2.8 2.8 0 0 1 17.6 15v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (label === "Figma") {
-    return (
-      <svg {...common}>
-        <path d="M8 3.5h4v5H8a2.5 2.5 0 1 1 0-5ZM12 3.5h4a2.5 2.5 0 1 1 0 5h-4v-5ZM8 8.5h4v5H8a2.5 2.5 0 1 1 0-5ZM12 8.5h4a2.5 2.5 0 1 1-4 2v-2ZM8 13.5h4v3.8A2.7 2.7 0 1 1 8 14.6v-1.1Z" fill="currentColor" opacity="0.16" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-      </svg>
-    );
-  }
+function SocialIcon() {
+  const box = "inline-flex size-4 shrink-0 items-center justify-center transition-transform duration-300 ease-[var(--ease-out-quint)] group-hover:-translate-y-px";
+
+  // LinkedIn
   return (
-    <svg {...common}>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="currentColor" opacity="0.16" />
-      <path d="M8 16 16 8M9 8h7v7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <span className={box} aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24">
+        <rect width="24" height="24" rx="4" fill="#0A66C2" />
+        <path
+          fill="#fff"
+          d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13Zm1.78 13.02H3.56V9h3.56v11.45Z"
+        />
+      </svg>
+    </span>
   );
 }
 
 function Section({ id, index, title, children }: { id: string; index: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 border-t border-line pt-5">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
       <div className="grid gap-y-8 md:grid-cols-[12rem_1fr] md:gap-x-16">
         <div className="flex items-start gap-3">
           <span className="mt-1 font-mono text-micro tabular-nums text-muted">{index}</span>
@@ -70,7 +62,7 @@ export function About() {
         <p>
           I’m Sujata Bajracharya, a UI/UX and front-end designer based in{" "}
           <span className="group relative inline-block text-muted">
-            <span className="font-hand text-[0.98em]">Lalitpur, Nepal</span>
+            <span className="accent-gradient font-hand text-[1.15em]">Lalitpur, Nepal</span>
             <PhotoFrame
               src="/lalitpur-nepal.jpg"
               alt="Lalitpur, Nepal"
@@ -83,7 +75,7 @@ export function About() {
         <p>
           I’m currently working with{" "}
           <span className="group relative inline-block text-muted">
-            <span className="font-hand text-[0.98em]">Yirifi.ai</span>
+            <span className="accent-gradient font-hand text-[1.15em]">Yirifi.ai</span>
             <PhotoFrame
               src="/work/yirifi-site.png"
               alt="Yirifi website"
@@ -94,12 +86,12 @@ export function About() {
         </p>
       </div>
 
-      <div className="mt-16 grid gap-10 md:grid-cols-2">
+      <div className="mt-12 grid gap-10 md:grid-cols-2">
         <div>
           <h3 className="meta mb-4">How I work</h3>
           <ul>
             {about.principles.map((p) => (
-              <li key={p.title} className="py-4 transition-colors hover:text-ink">
+              <li key={p.title} className="py-2.5 transition-colors hover:text-ink">
                 <p className="font-medium">{p.title}</p>
                 <p className="text-muted">{p.body}</p>
               </li>
@@ -110,7 +102,7 @@ export function About() {
           <h3 className="meta mb-4">Recognition</h3>
           <ul>
             {about.recognition.map((r) => (
-              <li key={r.title} className="grid grid-cols-[4rem_1fr] py-4">
+              <li key={r.title} className="grid grid-cols-[4rem_1fr] py-2.5">
                 <span className="tabular-nums text-muted">{r.year}</span>
                 <span>{r.title}</span>
               </li>
@@ -125,17 +117,32 @@ export function About() {
 export function Experience() {
   return (
     <Section id="experience" index="02" title="Experience">
-      <ol>
-        {experience.map((e, i) => (
-          <li
-            key={e.years}
-            className="group grid grid-cols-2 gap-x-4 gap-y-2 py-5 md:grid-cols-[3rem_8rem_1fr_1fr_7rem]"
-          >
-            <span className="font-mono text-micro tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
-            <span className="tabular-nums text-muted">{e.years}</span>
-            <span className="text-right font-medium md:order-none md:text-left">{e.company}</span>
-            <span className="text-muted md:text-ink">{e.role}</span>
-            <span className="text-right text-small text-muted">{e.place}</span>
+      <ol className="-mx-3">
+        {experience.map((e) => (
+          <li key={e.company}>
+            <details className="disclosure group/row rounded-xl transition-colors hover:bg-surface/50 open:bg-surface/60">
+              <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 px-3 py-3 sm:grid-cols-[10rem_1fr_auto] [&::-webkit-details-marker]:hidden">
+                <span className="col-span-2 text-small tabular-nums text-muted sm:col-span-1">{e.years}</span>
+                <span className="min-w-0">
+                  <span className="block font-serif text-[1.5rem] leading-[1.1] tracking-[-0.02em]">{e.company}</span>
+                  <span className="mt-0.5 block text-small text-muted">{e.role}</span>
+                </span>
+                <span
+                  aria-hidden
+                  className="relative flex size-6 items-center justify-center self-center text-muted transition-colors group-hover/row:text-ink"
+                >
+                  <span className="absolute h-px w-2.5 bg-current" />
+                  <span className="absolute h-2.5 w-px bg-current transition-transform duration-300 ease-[var(--ease-out-quint)] group-open/row:scale-y-0" />
+                </span>
+              </summary>
+              <div className="px-3 pb-5 sm:pl-[calc(10rem+2.25rem)]">
+                <p className="text-small text-muted">
+                  {e.type}
+                  {e.place && ` · ${e.place}`}
+                </p>
+                {e.summary && <p className="mt-2 max-w-[56ch] leading-relaxed">{e.summary}</p>}
+              </div>
+            </details>
           </li>
         ))}
       </ol>
@@ -143,24 +150,46 @@ export function Experience() {
   );
 }
 
+export function Education() {
+  return (
+    <Section id="education" index="03" title="Education">
+      <ul>
+        {education.map((e) => (
+          <li key={e.school} className="grid grid-cols-1 items-baseline gap-x-6 gap-y-1 py-3 sm:grid-cols-[10rem_1fr]">
+            <span className="text-small tabular-nums text-muted">{e.years}</span>
+            <span>
+              <span className="block font-serif text-[1.5rem] leading-[1.1] tracking-[-0.02em]">{e.school}</span>
+              <span className="mt-0.5 block text-small text-muted">
+                {e.degree} · {e.place}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
 export function Expertise() {
   return (
-    <Section id="expertise" index="03" title="Expertise">
-      <div className="grid gap-x-16 gap-y-14 sm:grid-cols-2">
+    <Section id="expertise" index="04" title="Expertise">
+      <div className="space-y-10">
         {expertise.map((x, i) => (
-          <div key={x.title} className="group">
-            <div className="mb-4 flex items-center gap-3">
+          <div key={x.title} className="grid gap-x-10 gap-y-3 md:grid-cols-[15rem_1fr]">
+            <div className="flex items-baseline gap-3">
               <span className="font-mono text-micro tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="text-lead font-medium">{x.title}</h3>
             </div>
-            <p className="mt-2 max-w-[38ch] text-muted">{x.body}</p>
-            <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-1.5">
-              {x.items.map((i) => (
-                <li key={i} className="text-small text-muted transition-colors group-hover:text-ink">
-                  {i}
-                </li>
-              ))}
-            </ul>
+            <div>
+              <p className="max-w-[48ch] text-muted">{x.body}</p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {x.items.map((item) => (
+                  <li key={item} className="rounded-full bg-surface/70 px-3 py-1 text-small text-ink/80">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         ))}
       </div>
@@ -168,11 +197,11 @@ export function Expertise() {
   );
 }
 
-export function Contact() {
+export function Contact({ index }: { index?: string }) {
   return (
-    <section id="contact" aria-labelledby="contact-title" className="scroll-mt-24 border-t border-line pt-5">
-      <div className="mb-12 flex items-center gap-3">
-        <span className="font-mono text-micro tabular-nums text-muted">04</span>
+    <section id="contact" aria-labelledby="contact-title" className="scroll-mt-24">
+      <div className="mb-8 flex items-center gap-3">
+        {index && <span className="font-mono text-micro tabular-nums text-muted">{index}</span>}
         <h2 id="contact-title" className="font-serif text-title leading-[1] tracking-[-0.035em]">Contact</h2>
       </div>
       <p className="max-w-[36ch] font-serif text-[clamp(2rem,1.2rem+2.2vw,3.75rem)] leading-[1.05] tracking-[-0.035em] text-ink">
@@ -180,18 +209,27 @@ export function Contact() {
       </p>
       <a
         href={`mailto:${site.email}`}
-        className="group mt-10 block w-fit font-serif text-[clamp(1.75rem,1rem+3vw,4.5rem)] leading-[1] tracking-[-0.035em] transition-[font-weight] duration-300 hover:font-medium"
+        className="fill-link mt-10 inline-block max-w-full break-all px-[0.15em] pb-[0.08em] pt-[0.04em] font-serif text-[clamp(1.5rem,0.9rem+2.2vw,3.25rem)] leading-[1.1] tracking-[-0.03em]"
       >
-        <span>{site.email}</span>
+        {site.email}
       </a>
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-small">
-        {site.socials.map((s) => (
-          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-small transition-colors hover:text-ink">
-            <SocialIcon label={s.label} />
-            {s.label}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        ))}
+        {/* The email is already shown above, so only external profiles are listed here */}
+        {site.socials
+          .filter((s) => !isMail(s.href))
+          .map((s) => (
+            <a
+              key={s.label}
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-2 text-small transition-colors hover:text-ink"
+            >
+              <SocialIcon />
+              {s.label}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          ))}
       </div>
     </section>
   );

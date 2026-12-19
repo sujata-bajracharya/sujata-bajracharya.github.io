@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { site } from "@/content/site";
 import { LocalTime } from "./LocalTime";
 
@@ -8,6 +8,7 @@ import { LocalTime } from "./LocalTime";
  */
 export function Rail({ top, label }: { top: ReactNode; label: string }) {
   return (
+    <ViewTransition name="site-rail" share="rail-swap" default="none">
     <aside
       aria-label={label}
       className="relative px-[var(--gutter)] pb-10 pt-20 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[var(--rail)] lg:h-dvh lg:flex-col lg:justify-between lg:pb-6"
@@ -35,6 +36,7 @@ export function Rail({ top, label }: { top: ReactNode; label: string }) {
         </p>
       </div>
     </aside>
+    </ViewTransition>
   );
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { useProjectForm } from "./ProjectForm";
 import { useRouter } from "next/navigation";
 import {
   createContext,
@@ -14,6 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import { projects, site } from "@/content/site";
+import { lockScroll } from "@/lib/scrollLock";
 
 type Item = {
   id: string;
@@ -60,6 +62,7 @@ function Palette({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<Element | null>(null);
   const listId = useId();
+  const { open: openProjectForm } = useProjectForm();
 
   const go = useCallback(
     (href: string) => {
@@ -71,10 +74,12 @@ function Palette({ onClose }: { onClose: () => void }) {
 
   const items: Item[] = useMemo(
     () => [
-      { id: "index", group: "Go to", label: "Index", icon: "home", run: () => go("/") },
-      { id: "about", group: "Go to", label: "About", icon: "about", run: () => go("/#about") },
-      { id: "experience", group: "Go to", label: "Experience", icon: "experience", run: () => go("/#experience") },
-      { id: "expertise", group: "Go to", label: "Expertise", icon: "expertise", run: () => go("/#expertise") },
+      { id: "index", group: "Go to", label: "Work", icon: "home", run: () => go("/") },
+      { id: "about", group: "Go to", label: "About", icon: "about", run: () => go("/about") },
+      { id: "experience", group: "Go to", label: "Experience", icon: "experience", run: () => go("/about#experience") },
+      { id: "education", group: "Go to", label: "Education", icon: "experience", run: () => go("/about#education") },
+      { id: "expertise", group: "Go to", label: "Expertise", icon: "expertise", run: () => go("/about#expertise") },
+      { id: "contact", group: "Go to", label: "Contact", icon: "mail", run: () => go("/about#contact") },
       ...projects.map((p) => ({
         id: p.slug,
         group: "Work",
@@ -85,6 +90,16 @@ function Palette({ onClose }: { onClose: () => void }) {
         run: () => go(`/work/${p.slug}`),
       })),
       {
+        id: "start",
+        group: "Contact",
+        label: "Start a project",
+        icon: "mail",
+        run: () => {
+          onClose();
+          openProjectForm();
+        },
+      },
+      {
         id: "copy",
         group: "Contact",
         label: copied ? "Email copied" : `Copy ${site.email}`,
@@ -94,7 +109,7 @@ function Palette({ onClose }: { onClose: () => void }) {
         },
       },
       { id: "mail", group: "Contact", label: "Write an email", icon: "mail", run: () => (window.location.href = `mailto:${site.email}`) },
-      ...site.socials.map((s) => ({
+      ...site.socials.filter((s) => !s.href.startsWith("mailto:")).map((s) => ({
         id: s.label,
         group: "Contact",
         label: `Open ${s.label}`,
@@ -102,7 +117,7 @@ function Palette({ onClose }: { onClose: () => void }) {
         run: () => window.open(s.href, "_blank", "noopener,noreferrer"),
       })),
     ],
-    [go, copied],
+    [go, copied, onClose, openProjectForm],
   );
 
   const filtered = useMemo(() => {
@@ -116,11 +131,15 @@ function Palette({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     returnFocus.current = document.activeElement;
     inputRef.current?.focus();
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
+    const dialog = dialogRef.current;
     return () => {
-      document.body.style.overflow = prev;
-      (returnFocus.current as HTMLElement | null)?.focus?.();
+      unlock();
+      // Only hand focus back if another dialog hasn't taken it in the meantime
+      const current = document.activeElement;
+      if (!current || current === document.body || dialog?.contains(current)) {
+        (returnFocus.current as HTMLElement | null)?.focus?.();
+      }
     };
   }, []);
 

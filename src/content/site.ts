@@ -3,27 +3,33 @@
  * project index and case-study content.
  */
 
+const EMAIL = "contact@sujata-bajracharya.com.np";
+
 export const site = {
   name: "Sujata Bajracharya",
   shortName: "SB",
-  role: "UI/UX Designer",
+  role: "Product Designer",
   url: "https://sujata.framer.website",
-  email: "sujatavajracharya@gmail.com",
+  email: EMAIL,
+  /**
+   * Optional form endpoint (e.g. a Formspree URL) for the "Start a project" form.
+   * Leave empty to have the form open the visitor's email app with the enquiry prefilled.
+   */
+  formEndpoint: "" as string,
   location: "Lalitpur, Nepal",
   timeZone: "Asia/Kathmandu",
   availability: "Open to product design opportunities",
   description:
-    "Sujata Bajracharya is a UI/UX and front-end designer in Lalitpur, Nepal, creating thoughtful, user-centred digital experiences.",
+    "Sujata Bajracharya is a product designer in Lalitpur, Nepal, creating thoughtful, user-centred digital experiences.",
   intro: {
     headline: "I bridge aesthetics and functionality to create digital experiences that engage, inspire and convert.",
-    bio: "UI/UX and front-end designer based in Lalitpur, Nepal. Currently working at",
+    bio: "Product designer based in Lalitpur, Nepal. Currently working at",
     company: { name: "Yirifi.ai", url: "https://www.yirifi.ai/" },
     bioEnd: "and building practical, user-centred products.",
   },
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/sujata-bajracharya/" },
-    { label: "Figma", href: "https://www.figma.com/design/fCae5qLcqebAJSm969NpYF/Designs---Sujata" },
-    { label: "Portfolio", href: "https://sujata.framer.website/" },
+    { label: EMAIL, href: `mailto:${EMAIL}` },
   ],
 } as const;
 
@@ -304,10 +310,59 @@ export const expertise = [
   },
 ];
 
-export const experience = [
-  { years: "2025 — Now", role: "UI/UX Designer", company: "Yirifi.ai", place: "Singapore" },
-  { years: "2024", role: "UI/UX Designer", company: "Galli Maps", place: "Nepal" },
-  { years: "Present", role: "MCS Student", company: "Lincoln University College", place: "Nepal" },
+export type ExperienceItem = {
+  years: string;
+  role: string;
+  company: string;
+  type: "Full-time" | "Internship";
+  place?: string;
+  summary?: string;
+};
+
+export const experience: ExperienceItem[] = [
+  {
+    years: "May 2025 — Now",
+    role: "UI/UX Designer",
+    company: "Yirifi.ai",
+    type: "Full-time",
+    place: "Singapore · Remote",
+    summary:
+      "Lead designer for an AI-driven digital asset intelligence and compliance platform, turning risk analytics, regulatory data and AI tools into clear dashboards for financial and Web3 professionals.",
+  },
+  {
+    years: "Aug 2024 — May 2025",
+    role: "UI/UX Designer",
+    company: "Galli Maps",
+    type: "Full-time",
+    place: "Bagmati, Nepal",
+    summary: "Redesigned the Galli Maps app, making its UI/UX more intuitive, user-friendly and seamless.",
+  },
+  {
+    years: "May 2022 — Jul 2024",
+    role: "Associate UI/UX Designer",
+    company: "Susankya Tech",
+    type: "Full-time",
+    summary:
+      "Designed the LiveGuru eLearning app and led design for CMST, a consultancy management portal. Worked with product managers on requirements and built designs in front-end code.",
+  },
+  {
+    years: "Jan 2022 — Apr 2022",
+    role: "Python Django Intern",
+    company: "InfoDevelopers Pvt. Ltd.",
+    type: "Internship",
+    place: "Sanepa, Lalitpur",
+  },
+  {
+    years: "May 2018 — Jul 2018",
+    role: "Web Design Intern",
+    company: "Shree R.S Engineering Solution",
+    type: "Internship",
+    place: "Naxal, Kathmandu",
+  },
+];
+
+export const education = [
+  { years: "Present", degree: "MCS", school: "Lincoln University College", place: "Nepal" },
 ];
 
 export const about = {
