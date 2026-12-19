@@ -64,7 +64,7 @@ export default async function CaseStudy({ params }: Params) {
           </nav>
         }
       />
-      <div className="lg:grid lg:grid-cols-[var(--rail)_1fr]">
+      <div className="w-full min-w-0 overflow-x-hidden lg:grid lg:grid-cols-[var(--rail)_1fr]">
         <Rail
           label="Project details"
           top={
@@ -81,7 +81,7 @@ export default async function CaseStudy({ params }: Params) {
           }
         />
 
-        <main id="main" className="relative px-[var(--gutter)] pb-24 lg:pt-20">
+        <main id="main" className="relative min-w-0 px-[var(--gutter)] pb-24 lg:col-start-2 lg:pt-20">
           <span className="frame-rule absolute inset-y-0 left-0 hidden w-px lg:block" aria-hidden />
 
           <article>

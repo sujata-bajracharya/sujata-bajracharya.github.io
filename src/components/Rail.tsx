@@ -10,7 +10,7 @@ export function Rail({ top, label }: { top: ReactNode; label: string }) {
   return (
     <aside
       aria-label={label}
-      className="relative px-[var(--gutter)] pb-10 pt-20 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:pb-6"
+      className="relative px-[var(--gutter)] pb-10 pt-20 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[var(--rail)] lg:h-dvh lg:flex-col lg:justify-between lg:pb-6"
     >
       <div className="max-w-[26rem] lg:max-w-none">{top}</div>
 

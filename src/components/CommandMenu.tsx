@@ -15,7 +15,15 @@ import {
 } from "react";
 import { projects, site } from "@/content/site";
 
-type Item = { id: string; group: string; label: string; hint?: string; run: () => void };
+type Item = {
+  id: string;
+  group: string;
+  label: string;
+  hint?: string;
+  thumbnail?: string;
+  icon?: "home" | "about" | "experience" | "expertise" | "work" | "copy" | "mail" | "link";
+  run: () => void;
+};
 
 const Ctx = createContext<{ open: () => void }>({ open: () => {} });
 export const useCommandMenu = () => useContext(Ctx);
@@ -63,30 +71,34 @@ function Palette({ onClose }: { onClose: () => void }) {
 
   const items: Item[] = useMemo(
     () => [
-      { id: "index", group: "Go to", label: "Index", run: () => go("/") },
-      { id: "about", group: "Go to", label: "About", run: () => go("/#about") },
-      { id: "experience", group: "Go to", label: "Experience", run: () => go("/#experience") },
-      { id: "expertise", group: "Go to", label: "Expertise", run: () => go("/#expertise") },
+      { id: "index", group: "Go to", label: "Index", icon: "home", run: () => go("/") },
+      { id: "about", group: "Go to", label: "About", icon: "about", run: () => go("/#about") },
+      { id: "experience", group: "Go to", label: "Experience", icon: "experience", run: () => go("/#experience") },
+      { id: "expertise", group: "Go to", label: "Expertise", icon: "expertise", run: () => go("/#expertise") },
       ...projects.map((p) => ({
         id: p.slug,
         group: "Work",
         label: p.title,
         hint: `${p.category}, ${p.years}`,
+        thumbnail: p.coverImage,
+        icon: "work" as const,
         run: () => go(`/work/${p.slug}`),
       })),
       {
         id: "copy",
         group: "Contact",
         label: copied ? "Email copied" : `Copy ${site.email}`,
+        icon: "copy",
         run: () => {
           navigator.clipboard?.writeText(site.email).then(() => setCopied(true));
         },
       },
-      { id: "mail", group: "Contact", label: "Write an email", run: () => (window.location.href = `mailto:${site.email}`) },
+      { id: "mail", group: "Contact", label: "Write an email", icon: "mail", run: () => (window.location.href = `mailto:${site.email}`) },
       ...site.socials.map((s) => ({
         id: s.label,
         group: "Contact",
         label: `Open ${s.label}`,
+        icon: "link" as const,
         run: () => window.open(s.href, "_blank", "noopener,noreferrer"),
       })),
     ],
@@ -153,22 +165,29 @@ function Palette({ onClose }: { onClose: () => void }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: 0.24 }}
     >
-      <div className="absolute inset-0 bg-paper/60 backdrop-blur-md" onClick={onClose} aria-hidden />
+      <motion.div
+        className="absolute inset-0 bg-black/70"
+        onClick={onClose}
+        aria-hidden
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      />
       <motion.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
         onKeyDown={onKeyDown}
-        className="relative w-full max-w-[34rem] overflow-hidden rounded-xl bg-white shadow-[0_30px_80px_-20px_rgba(28,29,26,0.35)] ring-1 ring-ink/10"
+        className="relative w-full max-w-[31rem] overflow-hidden rounded-lg bg-paper text-ink shadow-[0_24px_60px_-20px_rgba(0,0,0,0.38)] ring-1 ring-ink/10"
         initial={{ y: 12, scale: 0.98 }}
         animate={{ y: 0, scale: 1 }}
         exit={{ y: 8, scale: 0.98 }}
         transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="flex items-center gap-3 border-b border-line px-4">
+        <div className="flex items-center gap-2.5 border-b border-line px-3.5">
           <input
             ref={inputRef}
             value={query}
@@ -179,12 +198,12 @@ function Palette({ onClose }: { onClose: () => void }) {
             aria-activedescendant={filtered[active] ? `${listId}-${active}` : undefined}
             aria-autocomplete="list"
             placeholder="Search pages, projects and links"
-            className="h-14 w-full bg-transparent text-body outline-none placeholder:text-muted focus-visible:outline-none"
+            className="h-12 w-full bg-transparent text-small outline-none placeholder:text-muted focus-visible:outline-none"
           />
-          <kbd className="meta rounded border border-line px-1.5 py-0.5 normal-case">Esc</kbd>
+          <kbd className="meta shrink-0 rounded-md border border-line bg-surface px-2 py-1 normal-case">Esc</kbd>
         </div>
 
-        <ul id={listId} role="listbox" aria-label="Results" className="max-h-[52vh] overflow-y-auto p-2">
+        <ul id={listId} role="listbox" aria-label="Results" className="max-h-[46vh] overflow-y-auto p-1.5">
           {filtered.length === 0 && (
             <li className="px-3 py-8 text-center text-small text-muted">
               Nothing matches “{query}”. Try a project name or “email”.
@@ -195,26 +214,34 @@ function Palette({ onClose }: { onClose: () => void }) {
             lastGroup = item.group;
             return (
               <li key={item.id} role="presentation">
-                {showGroup && <p className="meta px-3 pb-1 pt-3" aria-hidden>{item.group}</p>}
-                <div
+                {showGroup && (
+                  <p className="meta px-2.5 pb-1 pt-2" aria-hidden>{item.group}</p>
+                )}
+                <motion.div
                   id={`${listId}-${i}`}
                   role="option"
                   aria-selected={i === active}
                   onMouseMove={() => setActive(i)}
                   onClick={() => item.run()}
-                  className={`flex cursor-pointer items-center justify-between rounded-md px-3 py-2.5 text-body transition-colors ${
+                  layout
+                  className={`group/result flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-small transition-colors ${
                     i === active ? "bg-surface" : ""
                   }`}
                 >
-                  <span>{item.label}</span>
+                  <div className="flex size-4 shrink-0 items-center justify-center text-muted transition-colors duration-200 group-hover/result:text-ink">
+                    <ItemIcon kind={item.icon} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate">{item.label}</span>
+                  </div>
                   {item.hint && <span className="text-small text-muted">{item.hint}</span>}
-                </div>
+                </motion.div>
               </li>
             );
           })}
         </ul>
 
-        <div className="flex items-center justify-between border-t border-line px-4 py-2.5 text-small text-muted">
+        <div className="flex items-center justify-between border-t border-line px-3.5 py-2 text-micro text-muted">
           <span className="flex items-center gap-1.5">
             <Key>↑</Key>
             <Key>↓</Key> Move
@@ -227,6 +254,85 @@ function Palette({ onClose }: { onClose: () => void }) {
     </motion.div>
   );
 }
+
+const SearchIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <circle cx="11" cy="11" r="6.25" fill="currentColor" opacity="0.16" />
+    <circle cx="11" cy="11" r="6.25" stroke="currentColor" strokeWidth="1.5" />
+    <path d="m15.5 15.5 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
+const ItemIcon = ({ kind }: { kind?: Item["icon"] }) => {
+  const common = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true } as const;
+
+  if (kind === "home") {
+    return (
+      <svg {...common}>
+        <path d="M4 11.2 12 4l8 7.2v7.3a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-7.3Z" fill="currentColor" opacity="0.18" />
+        <path d="m4 11.2 8-7.2 8 7.2M7.5 20v-6.5h9V20" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "about") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.16" />
+        <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M12 10.5v6M12 7.5h.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (kind === "experience") {
+    return (
+      <svg {...common}>
+        <rect x="3.5" y="7" width="17" height="12" rx="2" fill="currentColor" opacity="0.16" />
+        <rect x="3.5" y="7" width="17" height="12" rx="2" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12h17" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+  if (kind === "expertise") {
+    return (
+      <svg {...common}>
+        <path d="M5 18V9l7-4 7 4v9" fill="currentColor" opacity="0.16" />
+        <path d="M5 18V9l7-4 7 4v9M8 18v-6h8v6M12 5v13" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "copy") {
+    return (
+      <svg {...common}>
+        <rect x="8" y="8" width="11" height="11" rx="2" fill="currentColor" opacity="0.16" />
+        <rect x="5" y="5" width="11" height="11" rx="2" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M11 11h6v6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (kind === "mail") {
+    return (
+      <svg {...common}>
+        <rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="currentColor" opacity="0.16" />
+        <rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" strokeWidth="1.5" />
+        <path d="m5 8 7 5 7-5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "link") {
+    return (
+      <svg {...common}>
+        <path d="M9.5 14.5 14.5 9.5M7.5 16.5l-1 1a3.54 3.54 0 0 1-5-5l4-4a3.54 3.54 0 0 1 5 0M16.5 7.5l1-1a3.54 3.54 0 0 1 5 5l-4 4a3.54 3.54 0 0 1-5 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="currentColor" opacity="0.16" />
+      <rect x="3.5" y="3.5" width="17" height="17" rx="3" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 15.5 12 8l4 7.5M9.5 13h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+};
 
 const Key = ({ children }: { children: ReactNode }) => (
   <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-line bg-paper px-1 font-mono text-micro text-ink">
