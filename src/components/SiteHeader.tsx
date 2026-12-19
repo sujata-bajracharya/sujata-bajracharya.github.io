@@ -10,6 +10,7 @@ export function SiteHeader({ center }: { center?: ReactNode }) {
   const [mac, setMac] = useState(true);
   const [dark, setDark] = useState(false);
   const themeButtonRef = useRef<HTMLButtonElement>(null);
+  const activeViewTransition = useRef<{ skipTransition: () => void } | null>(null);
   useEffect(() => {
     setMac(/Mac|iPhone|iPad/.test(navigator.platform));
     setDark(document.documentElement.classList.contains("dark"));
@@ -32,14 +33,15 @@ export function SiteHeader({ center }: { center?: ReactNode }) {
     };
 
     const transitionDocument = document as Document & {
-      startViewTransition?: (callback: () => void) => { ready: Promise<void> };
+      startViewTransition?: (callback: () => void) => { ready: Promise<void>; skipTransition: () => void };
     };
 
     if (
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
       transitionDocument.startViewTransition
     ) {
-      transitionDocument.startViewTransition(applyTheme);
+      activeViewTransition.current?.skipTransition();
+      activeViewTransition.current = transitionDocument.startViewTransition(applyTheme);
     } else {
       applyTheme();
     }
