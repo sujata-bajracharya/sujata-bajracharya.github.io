@@ -46,6 +46,30 @@ export default async function CaseStudy({ params }: Params) {
     url: `${site.url}/work/${p.slug}`,
   };
 
+  // The first gallery item: a walkthrough video or artwork, shown right after the problem statement.
+  const media = p.gallery[0] ? (
+    <figure className="mt-20 md:mt-28">
+      <Reveal className="overflow-hidden rounded-[6px]">
+        {p.gallery[0].video ? (
+          <video
+            src={p.gallery[0].video}
+            poster={p.gallery[0].poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={p.gallery[0].caption}
+            className="aspect-[16/9] w-full object-cover"
+          />
+        ) : (
+          <Artwork kind={p.gallery[0].kind} palette={p.palette} label={p.gallery[0].caption} seed={1} className="aspect-[16/9] w-full" />
+        )}
+      </Reveal>
+      <figcaption className="mt-3 text-small text-muted">{p.gallery[0].caption}</figcaption>
+    </figure>
+  ) : null;
+
   return (
     <>
       <SiteHeader
@@ -89,7 +113,13 @@ export default async function CaseStudy({ params }: Params) {
           <article>
             <ViewTransition name={`cover-${p.slug}`} share="morph" default="none">
             <div className="overflow-hidden rounded-[6px]">
-              {p.coverVideo ? (
+              {p.banner ? (
+                <img
+                  src={p.banner}
+                  alt={`${p.title} homepage shown in a browser window`}
+                  className="aspect-[16/10] w-full object-cover"
+                />
+              ) : p.coverVideo ? (
                 <video
                   src={p.coverVideo}
                   poster={p.coverImage}
@@ -122,27 +152,67 @@ export default async function CaseStudy({ params }: Params) {
             <Block title="Context">{p.context}</Block>
             <Block title="The problem">{p.challenge}</Block>
 
-            {p.gallery[0] && (
-              <figure className="mt-20 md:mt-28">
-                <Reveal className="overflow-hidden rounded-[6px]">
-                  {p.gallery[0].video ? (
+            {media}
+
+            {p.mobileApp && (
+              <section aria-labelledby="mobile-app" className="mt-20 md:mt-28">
+                <div className="mx-auto grid max-w-[44rem] gap-3 md:grid-cols-[10rem_1fr] md:gap-8">
+                  <h2 id="mobile-app" className="meta pt-1.5">
+                    Mobile app
+                  </h2>
+                  <p className="text-lead">{p.mobileApp.intro}</p>
+                </div>
+
+                <Reveal className="mt-10 overflow-hidden rounded-[6px] md:mt-14">
+                  <img
+                    src={p.mobileApp.mockup}
+                    alt={`${p.title} mobile app: splash, sign-in, map, place and house-number screens`}
+                    loading="lazy"
+                    className="aspect-[16/9] w-full object-cover"
+                  />
+                </Reveal>
+
+                <figure className="mt-[var(--gutter)]">
+                  <Reveal className="overflow-hidden rounded-[6px]">
                     <video
-                      src={p.gallery[0].video}
-                      poster={p.gallery[0].poster}
+                      src={p.mobileApp.video}
+                      poster={p.mobileApp.poster}
                       autoPlay
                       muted
                       loop
                       playsInline
                       preload="metadata"
-                      aria-label={p.gallery[0].caption}
+                      aria-label={p.mobileApp.caption}
                       className="aspect-[16/9] w-full object-cover"
                     />
-                  ) : (
-                    <Artwork kind={p.gallery[0].kind} palette={p.palette} label={p.gallery[0].caption} seed={1} className="aspect-[16/9] w-full" />
-                  )}
-                </Reveal>
-                <figcaption className="mt-3 text-small text-muted">{p.gallery[0].caption}</figcaption>
-              </figure>
+                  </Reveal>
+                  <figcaption className="mt-3 text-small text-muted">{p.mobileApp.caption}</figcaption>
+                </figure>
+
+                <ol className="mt-14 grid grid-cols-2 gap-x-[var(--gutter)] gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+                  {p.mobileApp.screens.map((s, i) => (
+                    <li key={s.src}>
+                      <Reveal delay={i * 0.06}>
+                        <div className="rounded-[28px] bg-[#1c1c1e] p-[5px] shadow-[0_18px_40px_-20px_rgba(60,25,5,0.45)]">
+                          <img
+                            src={s.src}
+                            alt={`${s.title} screen`}
+                            loading="lazy"
+                            width={645}
+                            height={1398}
+                            className="block aspect-[1290/2796] w-full rounded-[23px] object-cover"
+                          />
+                        </div>
+                      </Reveal>
+                      <p className="mt-4 flex items-baseline gap-2 text-small">
+                        <span className="font-mono text-micro text-muted">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="font-medium">{s.title}</span>
+                      </p>
+                      <p className="mt-1 text-small text-muted">{s.caption}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             )}
 
             <section aria-labelledby="approach" className="mx-auto mt-20 max-w-[44rem] md:mt-28">
@@ -158,6 +228,31 @@ export default async function CaseStudy({ params }: Params) {
                 ))}
               </div>
             </section>
+
+            {p.visualSystem && (
+              <section aria-labelledby="visual-system" className="mx-auto mt-20 max-w-[44rem] md:mt-28">
+                <h2 id="visual-system" className="meta">
+                  Visual system
+                </h2>
+                <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+                  {p.visualSystem.colors.map((c) => (
+                    <li key={c.hex}>
+                      <span className="block aspect-[3/2] rounded-[6px] ring-1 ring-ink/10" style={{ backgroundColor: c.hex }} aria-hidden />
+                      <span className="mt-3 flex items-baseline justify-between gap-2 text-small">
+                        <span className="font-medium">{c.name}</span>
+                        <span className="font-mono text-micro uppercase text-muted">{c.hex}</span>
+                      </span>
+                      <span className="mt-1 block text-small text-muted">{c.use}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 space-y-4 text-muted">
+                  {p.visualSystem.notes.map((n) => (
+                    <p key={n.slice(0, 24)}>{n}</p>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <div className="mt-20 grid gap-[var(--gutter)] md:mt-28 md:grid-cols-2">
               {p.gallery.slice(1).map((g, i) => (
